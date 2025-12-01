@@ -1,0 +1,80 @@
+<div class="windy-wrapper" [ngClass]="conditionClass">
+
+  <!-- Background -->
+  <div class="windy-bg"></div>
+
+  <!-- Clouds -->
+  <div class="clouds">
+    <div class="cloud cloud-lg"></div>
+    <div class="cloud cloud-md"></div>
+    <div class="cloud cloud-sm"></div>
+  </div>
+
+  <!-- Rain -->
+  <div class="rain-layer" *ngIf="conditionClass==='rain'">
+    <div class="drop" *ngFor="let n of drops"></div>
+  </div>
+
+  <!-- Lightning -->
+  <div class="lightning" *ngIf="conditionClass==='storm'"></div>
+
+  <!-- Main UI -->
+  <div class="windy-ui">
+    <h1 class="title"><i class="fas fa-cloud-sun"></i> Dự Báo Thời Tiết</h1>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <input #cityInput type="text" placeholder="Nhập tên thành phố..." class="search-input"
+             (keyup.enter)="getWeather(cityInput.value)">
+      <button class="search-btn" (click)="getWeather(cityInput.value); ripple($event)">
+        Tìm kiếm
+      </button>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="errorMessage" class="error-box">{{ errorMessage }}</div>
+
+    <!-- Loading -->
+    <div *ngIf="!weather && !errorMessage" class="hint-box">Đang tải dữ liệu...</div>
+
+    <!-- Weather Card -->
+    <div *ngIf="weather" class="weather-card">
+      <div class="city-header">
+        <h2>{{ weather.name }}, {{ weather.sys.country }}</h2>
+        <p class="date">{{ currentDate }}</p>
+      </div>
+
+      <div class="weather-center">
+        <img [src]="'https://openweathermap.org/img/wn/' + weather.weather[0].icon + '@4x.png'" 
+             class="weather-icon">
+        <div class="temp">{{ weather.main.temp | number:'1.0-0' }}°C</div>
+      </div>
+
+      <div class="description">{{ weather.weather[0].description | titlecase }}</div>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span>🌡 Cảm nhận</span>
+          <strong>{{ weather.main.feels_like }}°C</strong>
+        </div>
+        <div class="detail-item">
+          <span>💧 Độ ẩm</span>
+          <strong>{{ weather.main.humidity }}%</strong>
+        </div>
+        <div class="detail-item">
+          <span>💨 Gió</span>
+          <strong>{{ weather.wind.speed }} m/s</strong>
+        </div>
+        <div class="detail-item">
+          <span>🧭 Áp suất</span>
+          <strong>{{ weather.main.pressure }} hPa</strong>
+        </div>
+      </div>
+
+      <!-- Radar -->
+      <div class="radar-box">
+        <canvas #radarCanvas class="radar-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
